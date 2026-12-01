@@ -1,5 +1,7 @@
 # X Reply Filter (jev)
 
+**安装：[Chrome 应用商店 · Reply Filter for X](https://chromewebstore.google.com/detail/reply-filter-for-x/ncffadgnbgcfadoaiaglgkbacjepccff)**。作者：[Jason Zhu](https://jasonzhu.ai)。官网：[xrf.ship2market.ai](https://xrf.ship2market.ai/)。
+
 Chrome 扩展（MV3）：在 x.com 的推文详情页折叠低质量回复。两级判定：
 
 1. **本地规则**（`rules.js`，零成本）：推广引流、加密货币 shill、AI 工具推销、互动饵（"so true"、纯 emoji、"first"）、纯链接、疑似机器人账号
@@ -50,6 +52,8 @@ python3 ops/daily_report.py --json   # 机读
 改 worker 后跑 `node test/worker.routes.test.js` 验证所有路由。
 
 ## 安装
+
+从 [Chrome 应用商店](https://chromewebstore.google.com/detail/reply-filter-for-x/ncffadgnbgcfadoaiaglgkbacjepccff) 一键安装。想从源码装（开发、改规则）：
 
 1. Chrome 打开 `chrome://extensions`，开启右上角「开发者模式」
 2. 「加载已解压的扩展程序」，选这个目录

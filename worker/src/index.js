@@ -46,7 +46,7 @@ async function classify(body, env, req, ctx) {
 }
 
 const PAGE_CSS = "body{font:16px/1.65 -apple-system,system-ui,sans-serif;max-width:720px;margin:48px auto;padding:0 20px;color:#0f1419}h1{font-size:28px}h2{font-size:19px;margin-top:32px}code{background:#f2f4f5;padding:1px 5px;border-radius:4px}a{color:#1d9bf0}li{margin:6px 0}.muted{color:#536471;font-size:14px}";
-const html = body => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reply Filter for X</title><style>${PAGE_CSS}</style></head><body>${body}</body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+const html = (body, head = "") => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reply Filter for X</title><style>${PAGE_CSS}</style>${head}</head><body>${body}</body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 
 const PRIVACY = `<h1>Privacy Policy — Reply Filter for X</h1><p class="muted">Last updated: 2026-09-19</p>
 <p>Reply Filter for X is a browser extension that collapses low-value replies on x.com post pages. This page explains exactly what data it handles.</p>
@@ -65,7 +65,23 @@ const PRIVACY = `<h1>Privacy Policy — Reply Filter for X</h1><p class="muted">
 <h2>Sharing and selling</h2><p>Data is not sold, not used for advertising, and not used for any purpose other than deciding which replies to collapse. Third-party processors: Cloudflare (hosting) and OpenRouter / TypeSafe (model inference).</p>
 <h2>Contact</h2><p>Open an issue at <a href="https://github.com/zhuyansen/x-reply-filter/issues">github.com/zhuyansen/x-reply-filter</a> or email <a href="mailto:m17551076169@gmail.com">m17551076169@gmail.com</a>.</p>`;
 
-const HOME = `<h1>Reply Filter for X</h1><p>Collapses spam, engagement bait, off-topic and AI-filler replies on x.com. Nothing is deleted: every hidden reply becomes a one-line bar you can expand. Mark replies yourself and the AI learns your taste.</p>
+const STORE_URL = "https://chromewebstore.google.com/detail/reply-filter-for-x/ncffadgnbgcfadoaiaglgkbacjepccff";
+const HOME_SUMMARY = "Collapses spam, engagement bait, off-topic and AI-filler replies on x.com. Nothing is deleted: every hidden reply becomes a one-line bar you can expand. Mark replies yourself and the AI learns your taste.";
+// The author is the jasonzhu.ai person entity; only the @id is written here, the node itself lives on jasonzhu.ai.
+const HOME_JSONLD = `<script type="application/ld+json">${JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Reply Filter for X",
+  description: HOME_SUMMARY,
+  url: STORE_URL,
+  downloadUrl: STORE_URL,
+  applicationCategory: "BrowserApplication",
+  operatingSystem: "Chrome",
+  author: { "@id": "https://jasonzhu.ai/#person" },
+})}</script>`;
+const HOME = `<h1>Reply Filter for X</h1><p>${HOME_SUMMARY}</p>
+<p><b><a href="${STORE_URL}">Install from the Chrome Web Store</a></b></p>
+<p>Made by <a href="https://jasonzhu.ai" rel="author">Jason Zhu</a>.</p>
 <p><a href="/privacy">Privacy Policy</a> · <a href="https://github.com/zhuyansen/x-reply-filter">Source code (MIT)</a></p><p class="muted">This domain also hosts the free-tier API used by the extension.</p>`;
 
 export default {
@@ -73,7 +89,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "POST" } });
     const url = new URL(req.url);
     if (req.method === "GET" && url.pathname === "/privacy") return html(PRIVACY);
-    if (req.method === "GET" && url.pathname === "/") return html(HOME);
+    if (req.method === "GET" && url.pathname === "/") return html(HOME, HOME_JSONLD);
     if (req.method === "GET" && url.pathname === "/quota") {
       const { used } = await counters(env).usage(today(), await ipKey(req));  // per IP; the id param is kept for older clients
       return json({ used, limit: Number(env.DAILY_PER_IP) });
